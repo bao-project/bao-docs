@@ -327,7 +327,7 @@ computing system, facilitating data exchange, synchronization, and coordination 
 Bao provides support for IPC, allowing VMs to establish communication channels. The IPC
 configuration involves defining the number of IPCs using the ``ipc_num`` field within the
 ``vm_platform`` struct. The specifics of each IPC are then outlined through the ``ipcs`` structure,
-including fields such as ``base``, ``size``, ``shmem_id``, ``interrupt_num``, and ``interrupts``.
+including fields such as ``base``, ``shmem_id``, ``interrupt_num``, and ``interrupts``.
 
 - ``ipc_num`` [optional] - defines the number of IPCs assigned to the VM. By default, ``ipc_num``
   equals to zero;
@@ -338,7 +338,6 @@ including fields such as ``base``, ``size``, ``shmem_id``, ``interrupt_num``, an
 
     struct ipc {
         paddr_t base;
-        size_t size;
         size_t shmem_id;
         size_t interrupt_num;
         irqid_t *interrupts;
@@ -348,14 +347,14 @@ including fields such as ``base``, ``size``, ``shmem_id``, ``interrupt_num``, an
 where:
 
 - ``base``  [mandatory] - corresponds to the base ``guest address`` of the IPC memory region;
-- ``size`` [mandatory] - corresponds to the size of the IPC memory region;
 
 .. note::
-  The ``size`` field must be less than or equal to the size of the shared memory. Additionally, for
-  MPU systems, the ``base`` field is ignored, as the region address is the same as the shared
-  memory object address. Also, it is mandatory for both ``base`` and ``size`` to be aligned with
-  the architecture's smallest page size. For MMU systems, this corresponds to 4K in all
-  architectures, while for MPU systems, the alignment corresponds to 64 bytes.
+  The IPC has no size of its own: the whole shared memory identified by ``shmem_id`` is mapped at
+  ``base``, so the size of the IPC memory region is the ``size`` of that shared memory (see
+  `Shared Memory Configuration`_). For MPU systems, the ``base`` field is ignored, as the region
+  address is the same as the shared memory object address. Also, it is mandatory for ``base`` to
+  be aligned with the architecture's smallest page size. For MMU systems, this corresponds to 4K
+  in all architectures, while for MPU systems, the alignment corresponds to 64 bytes.
 
 - ``shmem_id`` [mandatory] - corresponds to the ID of the shared memory associated with the IPC;
 - ``interrupt_num`` [mandatory] - defines the number of interrupts assigned to the IPC;
@@ -594,7 +593,8 @@ Shared Memory Configuration
 
 In Bao's configuration, you can set multiple shared memory regions (e.g., ``shmem0``, ``shmem1``,
 ...) or none at all. An ID is assigned to each shared memory object. Later, this ID can be linked
-to an IPC in the multi-guest configuration.
+to an IPC in the multi-guest configuration. A VM that links to a shared memory always gets the
+whole region mapped, so its size is set only here.
 
 .. figure:: ../img/shmem.svg
     :align: center
